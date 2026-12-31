@@ -46,17 +46,19 @@
     .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
     #clear { margin-right: auto; color: var(--accent); }
   </style>
+  <link rel="stylesheet" href="newyear/theme.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
   <header>
     <h1>👶 Baby Monitor</h1>
+    <span id="greet"></span>
     <button id="open-settings">設定</button>
   </header>
 
   <main>
     <section id="camera" class="card" aria-label="カメラ映像"></section>
-    <section class="card">
+    <section class="card now">
       <div id="date" class="label"></div>
       <div id="clock" class="big">—</div>
     </section>
