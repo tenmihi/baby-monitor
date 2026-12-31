@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { isFeedUrl, lastFeeding, todayTemperatures } from "./public/piyolog.js";
 import { rssPath } from "./public/rss.js";
-import { newYearGreeting } from "./public/newyear/newyear.js";
+import { isNewYear } from "./public/newyear/newyear.js";
 
 const now = new Date("2026-11-14T12:00:00");
 const iso = (s) => new Date(s).toISOString();
@@ -30,7 +30,7 @@ assert.equal(rssPath("https://example.com"), "rss/example.com/");
 for (const bad of ["", "abc", "http://example.com/rss", "https://192.168.1.1/", "https://0x7f.1/", "https://[::1]/", "https://localhost/", "https://example.com:8443/", "https://u:p@example.com/"]) {
   assert.equal(rssPath(bad), null, bad);
 }
-for (const [day, want] of [["2026-12-29T23:59", ""], ["2026-12-30T00:00", "よいお年を"], ["2026-12-31T23:59", "よいお年を"], ["2027-01-01T00:00", "謹賀新年"], ["2027-01-15T23:59", "謹賀新年"], ["2027-01-16T00:00", ""], ["2027-07-01T12:00", ""]]) {
-  assert.equal(newYearGreeting(new Date(day)), want, day);
+for (const [day, want] of [["2026-12-29T23:59", false], ["2026-12-30T00:00", true], ["2026-12-31T23:59", true], ["2027-01-01T00:00", true], ["2027-01-15T23:59", true], ["2027-01-16T00:00", false], ["2027-07-01T12:00", false]]) {
+  assert.equal(isNewYear(new Date(day)), want, day);
 }
 console.log("ok");

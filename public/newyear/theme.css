@@ -1,20 +1,11 @@
 /* 正月テーマ（12/30〜1/15）。app.js が期間中だけ html に .newyear を付ける */
-.newyear { color-scheme: light; --bg: #fdfcf9; --card: #fff; --fg: #2a2622; --muted: #6f675c; --accent: #b8283b; --gold: #cfa03c; }
+.newyear { color-scheme: light; --bg: #fdfcf9; --card: #fff; --fg: #2a2622; --muted: #6f675c; --accent: #b8283b; }
 .newyear body { background: var(--bg) url(asanoha.svg); }
 .newyear .card { border: 1px solid #cfa03c99; }
 .newyear .big { color: #8a6414; }
 
-.newyear #greet { flex: 1; display: flex; align-items: center; gap: 1rem; margin-left: 1rem; color: #8a6414;
-  font: 600 1.25rem "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif; letter-spacing: .12em; white-space: nowrap; }
-.newyear #greet::after { content: ""; width: 12rem; height: 2.4rem; background: url(mizuhiki.svg) left / contain no-repeat; }
-.newyear header { padding-block: 8px; }
-
-/* 羊は白いので、白地でも見えるように淡い金の丸を敷く */
-.newyear .now { background: url(sheep.svg) right 1rem center / auto 5rem no-repeat,
-  radial-gradient(circle at calc(100% - 4.1rem) 50%, #ecd5a0 2.75rem, transparent 2.8rem), var(--card); }
-
-/* 梅の枝。ニュースの文字と重なるときは app.js が .tight を付けて隠す */
-.newyear #news:not(.tight) { background: var(--card) url(plum.svg) right bottom / 9rem auto no-repeat; }
+/* 左下に羊、右下に梅。ニュースの文字と重なるときは app.js が .tight を付けて隠す */
+.newyear #news:not(.tight) { background: url(sheep.svg) left bottom / auto 6.4rem no-repeat,
+  url(plum.svg) right bottom / 9rem auto no-repeat, var(--card); }
 
 .newyear #status { width: max-content; max-width: 100%; margin: .4rem auto; padding: 2px 14px; background: var(--bg); border-radius: 8px; }
-@media (max-width: 799px) { .newyear #greet::after { display: none; } .newyear #greet { font-size: 1rem; } }

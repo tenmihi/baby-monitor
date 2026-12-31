@@ -1,6 +1,6 @@
 import { isFeedUrl, lastFeeding, todayTemperatures } from "./piyolog.js";
 import { rssPath } from "./rss.js";
-import { newYearGreeting } from "./newyear/newyear.js";
+import { isNewYear } from "./newyear/newyear.js";
 
 const $ = (id) => document.getElementById(id);
 const KEYS = { feed: "piyologFeedUrl", camera: "cameraUrl", cameraType: "cameraType", news: "newsRssUrl" };
@@ -87,9 +87,7 @@ function tick() {
   const now = new Date();
   $("clock").textContent = fmtTime(now);
   $("date").textContent = now.toLocaleDateString("ja-JP", { month: "long", day: "numeric", weekday: "short" });
-  const greeting = newYearGreeting(now);
-  document.documentElement.classList.toggle("newyear", !!greeting);
-  $("greet").textContent = greeting;
+  document.documentElement.classList.toggle("newyear", isNewYear(now));
 }
 tick();
 setInterval(tick, 1000);
@@ -170,11 +168,11 @@ function showNews() {
 function markCut() {
   const d = $("news-desc");
   d.classList.toggle("cut", d.scrollHeight > d.clientHeight);
-  // 要約の下の空きが梅の枝（正月テーマ、高さ約6.4rem）より狭ければ枝を隠す
+  // 要約の下の空きが羊と梅（正月テーマ、絵の高さ約5.7rem）より狭ければ隠す
   const text = document.createRange();
   text.selectNodeContents(d);
   const room = $("news").getBoundingClientRect().bottom - text.getBoundingClientRect().bottom;
-  $("news").classList.toggle("tight", room < 6.6 * parseFloat(getComputedStyle(document.documentElement).fontSize));
+  $("news").classList.toggle("tight", room < 5.9 * parseFloat(getComputedStyle(document.documentElement).fontSize));
 }
 new ResizeObserver(markCut).observe($("news-desc"));
 

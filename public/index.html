@@ -12,7 +12,11 @@
     /* 画面幅に合わせて文字サイズを拡大（1920px幅で約22px） */
     html { font-size: clamp(16px, 1.15vw, 28px); }
     body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--fg); }
-    header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
+    header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 8px 16px; }
+    header button { justify-self: end; }
+    /* 日付と時刻はヘッダー中央。狭い画面では2行目に置く */
+    .now { display: flex; align-items: center; gap: .9rem; white-space: nowrap; }
+    #date { font-size: 1.2rem; font-weight: 600; }
     h1 { font-size: 1.1rem; margin: 0; }
     main { display: grid; gap: 12px; padding: 0 16px 16px; }
     @media (min-width: 800px) {
@@ -25,6 +29,8 @@
     .card { background: var(--card); border-radius: 12px; padding: 1rem; }
     .label { color: var(--muted); font-size: .9rem; }
     .big { font-size: 2.4rem; font-weight: 700; margin: 4px 0; line-height: 1.1; }
+    #clock { font-size: 2.1rem; margin: 0; font-variant-numeric: tabular-nums; }
+    @media (max-width: 799px) { .now { grid-area: 2 / 1 / 3 / -1; justify-self: center; } header button { grid-column: 3; } }
     #camera { padding: 0; overflow: hidden; display: grid; place-items: center; min-height: 240px; color: var(--muted); }
     #camera img, #camera video, #camera iframe { width: 100%; height: 100%; aspect-ratio: 16/9; object-fit: contain; border: 0; background: #000; display: block; }
     #news-title { font-size: 1.4rem; font-weight: 700; margin: 4px 0; color: inherit; text-decoration: none; display: block; }
@@ -33,8 +39,6 @@
     #news-body { animation: fade .6s; flex: 1; min-height: 0; display: flex; flex-direction: column; }
     #news-desc { margin: 0; line-height: 1.5; color: var(--muted); flex: 1; min-height: 1.5em; overflow: hidden; }
     #news-desc.cut { mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5em), transparent); }
-    /* 授乳と体温を横並び */
-    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-width: 0; }
     @keyframes fade { from { opacity: 0; } }
     #temp-list { margin: 8px 0 0; padding-left: 1.2em; color: var(--muted); }
     #status { color: var(--muted); font-size: .8rem; padding: 0 16px 16px; text-align: center; }
@@ -52,28 +56,22 @@
 <body>
   <header>
     <h1>👶 Baby Monitor</h1>
-    <span id="greet"></span>
+    <div class="now"><span id="date"></span><span id="clock" class="big">—</span></div>
     <button id="open-settings">設定</button>
   </header>
 
   <main>
     <section id="camera" class="card" aria-label="カメラ映像"></section>
-    <section class="card now">
-      <div id="date" class="label"></div>
-      <div id="clock" class="big">—</div>
+    <section class="card">
+      <div class="label">最後の授乳</div>
+      <div id="feed" class="big">—</div>
+      <div id="feed-detail" class="label"></div>
     </section>
-    <div class="pair">
-      <section class="card">
-        <div class="label">最後の授乳</div>
-        <div id="feed" class="big">—</div>
-        <div id="feed-detail" class="label"></div>
-      </section>
-      <section class="card">
-        <div class="label">今日の体温（最新）</div>
-        <div id="temp" class="big">—</div>
-        <ul id="temp-list"></ul>
-      </section>
-    </div>
+    <section class="card">
+      <div class="label">今日の体温（最新）</div>
+      <div id="temp" class="big">—</div>
+      <ul id="temp-list"></ul>
+    </section>
     <section id="news" class="card" aria-live="polite">
       <div id="news-label" class="label">ニュース</div>
       <div id="news-body">
