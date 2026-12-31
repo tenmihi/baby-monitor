@@ -1,0 +1,6 @@
+services:
+  baby-monitor:
+    image: ghcr.io/tenmihi/baby-monitor:latest
+    ports:
+      - "8080:80"
+    restart: unless-stopped

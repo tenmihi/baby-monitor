@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Baby Monitor</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #f6f5f2; --card: #fff; --fg: #222; --muted: #777; --accent: #e07a5f; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #151515; --card: #222; --fg: #eee; --muted: #999; } }
+    * { box-sizing: border-box; }
+    /* 画面幅に合わせて文字サイズを拡大（1920px幅で約22px） */
+    html { font-size: clamp(16px, 1.15vw, 28px); }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
+    h1 { font-size: 1.1rem; margin: 0; }
+    main { display: grid; gap: 12px; padding: 0 16px 16px; }
+    @media (min-width: 800px) {
+      main { grid-template-columns: 3fr 1fr; grid-template-rows: auto auto 1fr; height: calc(100vh - 6rem); }
+      #camera { grid-row: span 3; }
+      #camera { position: relative; }
+      main #camera > * { aspect-ratio: auto; position: absolute; inset: 0; }
+      main .card { overflow: auto; }
+    }
+    .card { background: var(--card); border-radius: 12px; padding: 1rem; }
+    .label { color: var(--muted); font-size: .9rem; }
+    .big { font-size: 2.4rem; font-weight: 700; margin: 4px 0; line-height: 1.1; }
+    #camera { padding: 0; overflow: hidden; display: grid; place-items: center; min-height: 240px; color: var(--muted); }
+    #camera img, #camera video, #camera iframe { width: 100%; height: 100%; aspect-ratio: 16/9; object-fit: contain; border: 0; background: #000; display: block; }
+    #news-title { font-size: 1.4rem; font-weight: 700; margin: 4px 0; color: inherit; text-decoration: none; display: block; }
+    /* 要約が長いときは入りきる分だけ表示する */
+    #news { display: flex; flex-direction: column; }
+    #news-body { animation: fade .6s; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    #news-desc { margin: 0; line-height: 1.5; color: var(--muted); flex: 1; min-height: 1.5em; overflow: hidden; }
+    #news-desc.cut { mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5em), transparent); }
+    /* 授乳と体温を横並び */
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-width: 0; }
+    @keyframes fade { from { opacity: 0; } }
+    #temp-list { margin: 8px 0 0; padding-left: 1.2em; color: var(--muted); }
+    #status { color: var(--muted); font-size: .8rem; padding: 0 16px 16px; text-align: center; }
+    button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--muted); background: var(--card); color: var(--fg); cursor: pointer; }
+    dialog { border: 0; border-radius: 12px; width: min(560px, 92vw); background: var(--card); color: var(--fg); }
+    dialog label { display: block; margin: 12px 0 4px; font-size: .9rem; }
+    dialog input, dialog select { width: 100%; font: inherit; padding: 8px; }
+    dialog small { color: var(--muted); }
+    .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+    #clear { margin-right: auto; color: var(--accent); }
+  </style>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>👶 Baby Monitor</h1>
+    <button id="open-settings">設定</button>
+  </header>
+
+  <main>
+    <section id="camera" class="card" aria-label="カメラ映像"></section>
+    <section class="card">
+      <div id="date" class="label"></div>
+      <div id="clock" class="big">—</div>
+    </section>
+    <div class="pair">
+      <section class="card">
+        <div class="label">最後の授乳</div>
+        <div id="feed" class="big">—</div>
+        <div id="feed-detail" class="label"></div>
+      </section>
+      <section class="card">
+        <div class="label">今日の体温（最新）</div>
+        <div id="temp" class="big">—</div>
+        <ul id="temp-list"></ul>
+      </section>
+    </div>
+    <section id="news" class="card" aria-live="polite">
+      <div id="news-label" class="label">ニュース</div>
+      <div id="news-body">
+        <a id="news-title" target="_blank" rel="noopener noreferrer"></a>
+        <p id="news-desc"></p>
+      </div>
+    </section>
+  </main>
+  <div id="status"></div>
+
+  <dialog id="settings">
+    <form id="settings-form" method="dialog">
+      <h2>設定</h2>
+      <label for="feed-url">ぴよログ データフィードURL</label>
+      <input id="feed-url" type="password" autocomplete="off" placeholder="https://feed.piyolog.com/v1/feed/24h/...">
+      <small>アプリの「設定 → データフィード」で発行したURL。この端末のブラウザにのみ保存されます。</small>
+
+      <label for="camera-url">カメラ映像URL</label>
+      <input id="camera-url" type="url" placeholder="https://192.168.x.x/stream.m3u8">
+      <label for="camera-type">映像の形式</label>
+      <select id="camera-type">
+        <option value="img">MJPEG / 静止画</option>
+        <option value="video">HLS (.m3u8) / MP4</option>
+        <option value="iframe">Webページ (iframe)</option>
+      </select>
+
+      <label for="news-url">ニュースのRSS</label>
+      <input id="news-url" type="url" placeholder="https://example.com/rss.xml">
+      <small>https:// のRSS / Atom を1つ指定できます。</small>
+
+      <div class="row">
+        <button id="clear" type="button">保存データを消去</button>
+        <button value="cancel" formnovalidate>キャンセル</button>
+        <button value="save">保存</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
